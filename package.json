@@ -1,0 +1,32 @@
+{
+  "name": "dsh-provider-concurrency",
+  "version": "0.1.0",
+  "description": "Adaptive per-provider model request concurrency for DeepSeek Harness",
+  "type": "module",
+  "exports": {
+    ".": "./src/host.mjs",
+    "./client": "./src/client.cjs",
+    "./package.json": "./package.json"
+  },
+  "files": ["src", "cordis.patch.yml"],
+  "scripts": {
+    "test": "node --test",
+    "package": "node -e \"require('node:fs').mkdirSync('dist',{recursive:true})\" && npm pack --pack-destination dist"
+  },
+  "engines": {
+    "node": ">=24",
+    "dsh": "0.2.2-rc.5"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-layout",
+        "@deepseek-ai/dsh-client-ui-sidebar"
+      ]
+    }
+  }
+}
