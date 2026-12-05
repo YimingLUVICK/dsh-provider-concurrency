@@ -2,6 +2,11 @@
   "name": "dsh-provider-concurrency",
   "version": "0.1.0",
   "description": "Adaptive per-provider model request concurrency for DeepSeek Harness",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/YimingLUVICK/dsh-provider-concurrency.git"
+  },
+  "keywords": ["dsh-plugin", "deepseek-harness"],
   "type": "module",
   "exports": {
     ".": "./src/host.mjs",

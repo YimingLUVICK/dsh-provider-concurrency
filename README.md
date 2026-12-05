@@ -10,11 +10,13 @@
 
 ## 快速开始
 
-插件适配 **DeepSeek Harness Desktop 0.2.2-rc.5**。从源码打包需要 **Node.js 24+**。在 Windows PowerShell 中运行以下命令。
+插件适配 **DeepSeek Harness Desktop 0.2.2-rc.5**。从 [GitHub Releases](https://github.com/YimingLUVICK/dsh-provider-concurrency/releases) 下载 `.tgz`，在 Harness 的「插件」页添加并启用。也可在 DSH Market 搜索 `dsh-provider-concurrency`，以社区目录的收录状态为准。
+
+从源码打包需要 **Node.js 24+**。在 Windows PowerShell 中运行以下命令。
 
 ```powershell
-git clone https://github.com/YimingLUVICK/dsh-provider-concurrency-.git
-cd dsh-provider-concurrency-
+git clone https://github.com/YimingLUVICK/dsh-provider-concurrency.git
+cd dsh-provider-concurrency
 npm.cmd run package
 (Resolve-Path .\dist\dsh-provider-concurrency-0.1.0.tgz).Path
 ```
@@ -70,3 +72,9 @@ npm.cmd run package
 | [`src/settings.mjs`](src/settings.mjs) | 校验并保存每个 profile 的配置。 |
 | [`src/client.cjs`](src/client.cjs) | 注册侧栏入口，展示状态和参数表单。 |
 | [`test/control.test.mjs`](test/control.test.mjs) | 覆盖 Provider 隔离、取消、冷却、配置更新和持久化。 |
+
+## 发布
+
+提交 `package.json` 中的新版本后，推送同名的版本标签（例如 `v0.1.1`）。GitHub Actions 会运行测试、打包并发布带 `.tgz` 的 Release。
+
+如需同时发布 npm，先在 npm 包设置中将本仓库的 `release.yml` 注册为 [Trusted Publisher](https://docs.npmjs.com/trusted-publishers/)，再将 GitHub Actions 仓库变量 `PUBLISH_TO_NPM` 设为 `true`。
