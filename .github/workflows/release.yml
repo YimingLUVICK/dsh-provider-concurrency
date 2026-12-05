@@ -3,6 +3,12 @@ name: Release
 on:
   push:
     tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing version tag to publish
+        required: true
+        type: string
 
 permissions:
   contents: write
@@ -11,8 +17,12 @@ permissions:
 jobs:
   release:
     runs-on: ubuntu-latest
+    env:
+      RELEASE_TAG: ${{ inputs.tag || github.ref_name }}
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          ref: refs/tags/${{ env.RELEASE_TAG }}
       - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
         with:
           node-version: 24
@@ -21,8 +31,8 @@ jobs:
       - name: Check version
         run: |
           version="$(node -p 'require("./package.json").version')"
-          if [[ "$GITHUB_REF_NAME" != "v$version" ]]; then
-            echo "::error::Tag $GITHUB_REF_NAME must match package.json version v$version"
+          if [[ "$RELEASE_TAG" != "v$version" ]]; then
+            echo "::error::Tag $RELEASE_TAG must match package.json version v$version"
             exit 1
           fi
 
@@ -42,11 +52,11 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           PACKAGE_FILE: ${{ steps.package.outputs.file }}
         run: |
-          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
-            gh release download "$GITHUB_REF_NAME" --pattern "$(basename "$PACKAGE_FILE")" --output "$RUNNER_TEMP/released.tgz"
+          if gh release view "$RELEASE_TAG" >/dev/null 2>&1; then
+            gh release download "$RELEASE_TAG" --pattern "$(basename "$PACKAGE_FILE")" --output "$RUNNER_TEMP/released.tgz"
             cmp "$PACKAGE_FILE" "$RUNNER_TEMP/released.tgz"
           else
-            gh release create "$GITHUB_REF_NAME" "$PACKAGE_FILE" --verify-tag --generate-notes
+            gh release create "$RELEASE_TAG" "$PACKAGE_FILE" --verify-tag --generate-notes
           fi
 
       - name: Publish to npm
